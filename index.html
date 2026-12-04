@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,shrink-to-fit=no,viewport-fit=cover">
+  <title>Space Station CN — Offline</title>
+  <script>
+    window.config = {
+      loader: "unity",
+      debug: false,
+      maxRatio: 16 / 9,
+      minRatio: 9 / 16,
+      title: "Space Station CN — Offline",
+      unityWebglBuildUrl: "/v4/player/load-config.json"
+    };
+  </script>
+  <script>
+    window.__LOCAL_OFFLINE__ = true;
+
+    // Auditoria da captura antiga, sem consultar o site oficial.
+    window.__localBuildAudit = (async function () {
+      const required = [
+        "/v4/player/load-config.json",
+        "/v4/player/Build/ssrandomkzn.loader.js",
+        "/v4/player/Build/ssrandomkzn.data.br",
+        "/v4/player/Build/ssrandomkzn.wasm.br",
+        "/v4/player/StreamingAssets/aa/settings.json",
+        "/v4/WebGL/catalog_content.json",
+        "/v4/WebGL/themes.shared__49f867a9165ee4e2189228a14c76b199.randomkzn",
+        "/v4/WebGL/themes.spacestationcn__3fba5ec4ecfcb55c774820adc7d81c43.randomkzn"
+      ];
+      const result = { build: "v4/player", missing: [], multiplayerScripts: [] };
+      for (const path of required) {
+        try {
+          const response = await fetch(path, { method: "HEAD", cache: "no-store" });
+          if (!response.ok) result.missing.push(path + " (HTTP " + response.status + ")");
+        } catch (_) { result.missing.push(path + " (erro de rede)"); }
+      }
+      for (const path of ["/js/RGCClZxW.js", "/room.js", "/direct.js", "/player/room.js", "/player/direct.js"]) {
+        try {
+          const response = await fetch(path, { method: "HEAD", cache: "no-store" });
+          if (response.ok) result.multiplayerScripts.push(path);
+        } catch (_) {}
+      }
+      console.info("[offline] build audit:", result);
+      return result;
+    })();
+
+    const __nativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (/^https?:\/\//i.test(url) && !url.startsWith(location.origin)) {
+        console.info("[offline] blocked external request:", url);
+        return Promise.reject(new TypeError("offline mode: external request blocked"));
+      }
+      return __nativeFetch(input, init);
+    };
+
+    const __NativeWebSocket = window.WebSocket;
+    window.WebSocket = function (url, protocols) {
+      if (/^wss?:\/\//i.test(String(url)) && !String(url).startsWith(location.origin)) {
+        console.info("[offline] routing external WebSocket to local solo transport:", url);
+        if (!window.MpDirect) throw new DOMException("offline transport unavailable", "NetworkError");
+        if (!window.MpDirect.info()) window.MpDirect.start("host", "Jogador solo");
+        const local = window.MpDirect.socket();
+        try { Object.defineProperty(local, "url", { value: String(url), configurable: true }); } catch (_) {}
+        return local;
+      }
+      return protocols === undefined ? new __NativeWebSocket(url) : new __NativeWebSocket(url, protocols);
+    };
+    window.WebSocket.prototype = __NativeWebSocket.prototype;
+    window.WebSocket.CONNECTING = __NativeWebSocket.CONNECTING;
+    window.WebSocket.OPEN = __NativeWebSocket.OPEN;
+    window.WebSocket.CLOSING = __NativeWebSocket.CLOSING;
+    window.WebSocket.CLOSED = __NativeWebSocket.CLOSED;
+  </script>
+</head>
+<body>
+  <script src="/offline/room.js"></script>
+  <script src="/offline/direct.js"></script>
+  <script src="/js/h9oMsbVm.js"></script>
+  <script src="/js/hiHldlSY.js"></script>
+  <script>
+    // A tela possui uma opção própria para continuar sem credenciais.
+    // Automatiza somente o clique em "DIRECT CONNECTION (no account)".
+    window.addEventListener("game:ready", function () {
+      if (window.__localGuestAttempted) return;
+      window.__localGuestAttempted = true;
+      const canvas = document.querySelector("#unity-canvas, canvas");
+      if (!canvas) return;
+      canvas.focus();
+      let count = 0;
+      const timer = setInterval(() => {
+        if (count++ >= 10) return clearInterval(timer);
+        const r = canvas.getBoundingClientRect();
+        const init = { bubbles: true, cancelable: true, clientX: r.left + r.width * 0.5, clientY: r.top + r.height * 0.59, button: 0, buttons: 1, pointerId: 1, pointerType: "mouse", isPrimary: true };
+        canvas.dispatchEvent(new PointerEvent("pointerdown", init));
+        canvas.dispatchEvent(new MouseEvent("mousedown", init));
+        canvas.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0 }));
+        canvas.dispatchEvent(new MouseEvent("mouseup", { ...init, buttons: 0 }));
+        canvas.dispatchEvent(new MouseEvent("click", { ...init, buttons: 0 }));
+      }, 700);
+    });
+  </script>
+</body>
+</html>

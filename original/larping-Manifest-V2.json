@@ -1,0 +1,461 @@
+{
+  "name": "RandomKZN Build Extractor | larping",
+  "version": "2.0.0",
+  "source": "https://ss.randomkzn.com/pariscn?mode=training",
+  "exportedAt": "2026-11-26T02:42:28.064Z",
+  "files": [
+    {
+      "url": "https://ss.randomkzn.com/pariscn?mode=training",
+      "path": "ss.randomkzn.com/pariscn.html",
+      "size": 1871,
+      "contentType": "text/html; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/h9oMsbVm.js",
+      "path": "ss.randomkzn.com/js/h9oMsbVm.js",
+      "size": 13471,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/hiHldlSY.js",
+      "path": "ss.randomkzn.com/js/hiHldlSY.js",
+      "size": 7471,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/8uqlTdgZ.js",
+      "path": "ss.randomkzn.com/js/8uqlTdgZ.js",
+      "size": 10679,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/VbN34FV1.js",
+      "path": "ss.randomkzn.com/js/VbN34FV1.js",
+      "size": 26061,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/1aQGowQf.js",
+      "path": "ss.randomkzn.com/js/1aQGowQf.js",
+      "size": 1152,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/locales/pt.json?v=1",
+      "path": "ss.randomkzn.com/locales/pt.json",
+      "size": 29221,
+      "contentType": "application/json",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/locales/en.json?v=1",
+      "path": "ss.randomkzn.com/locales/en.json",
+      "size": 27292,
+      "contentType": "application/json",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter.css",
+      "path": "ss.randomkzn.com/fonts/inter/inter.css",
+      "size": 2012,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/css/nrljS9CR.css",
+      "path": "ss.randomkzn.com/css/nrljS9CR.css",
+      "size": 12410,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/WxVXHzcL.js",
+      "path": "ss.randomkzn.com/js/WxVXHzcL.js",
+      "size": 2230,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/R5Db4Pp5.js",
+      "path": "ss.randomkzn.com/js/R5Db4Pp5.js",
+      "size": 1746,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/load-config.json",
+      "path": "cdn.ss.randomkzn.com/v4/player/load-config.json",
+      "size": 537,
+      "contentType": "application/json",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/css/EYMr9OfT.css",
+      "path": "ss.randomkzn.com/css/EYMr9OfT.css",
+      "size": 7011,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/css/PrEI80zu.css",
+      "path": "ss.randomkzn.com/css/PrEI80zu.css",
+      "size": 13096,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-6.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-6.woff2",
+      "size": 48256,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/L8QZ2x1y.js",
+      "path": "ss.randomkzn.com/js/L8QZ2x1y.js",
+      "size": 114343,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.framework.js.br",
+      "path": "cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.framework.js.br",
+      "size": 423764,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://static.cloudflareinsights.com/beacon.min.js",
+      "path": "static.cloudflareinsights.com/beacon.min.js",
+      "size": 31853,
+      "contentType": "text/javascript;charset=UTF-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/5ZzVixba.js",
+      "path": "ss.randomkzn.com/js/5ZzVixba.js",
+      "size": 1281,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/aIViQMhN.js",
+      "path": "ss.randomkzn.com/js/aIViQMhN.js",
+      "size": 15365,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/Wyj4cf0K.js",
+      "path": "ss.randomkzn.com/js/Wyj4cf0K.js",
+      "size": 40515,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.wasm.br",
+      "path": "cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.wasm.br",
+      "size": 21662985,
+      "contentType": "application/wasm",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/css/9t6ikK0A.css",
+      "path": "ss.randomkzn.com/css/9t6ikK0A.css",
+      "size": 1895,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/StreamingAssets/aa/settings.json",
+      "path": "cdn.ss.randomkzn.com/v4/player/StreamingAssets/aa/settings.json",
+      "size": 3926,
+      "contentType": "application/json",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/icon/subway/favicon.ico",
+      "path": "ss.randomkzn.com/icon/subway/favicon.ico",
+      "size": 15086,
+      "contentType": "image/vnd.microsoft.icon",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/catalog_content.json",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/catalog_content.json",
+      "size": 8062959,
+      "contentType": "application/json",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/icon/subway/favicon.svg",
+      "path": "ss.randomkzn.com/icon/subway/favicon.svg",
+      "size": 84395,
+      "contentType": "image/svg+xml",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://mamshirt.com/17/f24b0aaf975ee65a83aae9b19316ec90?ppk=b728662374a47a2f6eecdb03291a79af&uidm=01a1fb64-cd6e-72ea-b13e-f52475e67bcb_2",
+      "path": "mamshirt.com/17/f24b0aaf975ee65a83aae9b19316ec90",
+      "size": 10666,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/RGCClZxW.js",
+      "path": "ss.randomkzn.com/js/RGCClZxW.js",
+      "size": 9715,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://aqml.org/16/4096770c92657b9aa60ac7cad8cbd488?uidm=01a1fb64-cd6e-72ea-b13e-f52475e67bcb_2",
+      "path": "aqml.org/16/4096770c92657b9aa60ac7cad8cbd488",
+      "size": 10920,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/x1Rpljam.js",
+      "path": "ss.randomkzn.com/js/x1Rpljam.js",
+      "size": 17699,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/jGaLaVYt.js",
+      "path": "ss.randomkzn.com/js/jGaLaVYt.js",
+      "size": 16760,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://acscdn.com/script/aclib.js",
+      "path": "acscdn.com/script/aclib.js",
+      "size": 176836,
+      "contentType": "text/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-0.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-0.woff2",
+      "size": 25960,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-1.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-1.woff2",
+      "size": 18748,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-2.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-2.woff2",
+      "size": 11232,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-3.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-3.woff2",
+      "size": 18996,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-4.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-4.woff2",
+      "size": 10252,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/inter/inter-5.woff2",
+      "path": "ss.randomkzn.com/fonts/inter/inter-5.woff2",
+      "size": 85068,
+      "contentType": "font/woff2",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.loader.js",
+      "path": "cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.loader.js",
+      "size": 20680,
+      "contentType": "application/javascript",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://ss.randomkzn.com/css/EsKsTyYE.css",
+      "path": "ss.randomkzn.com/css/EsKsTyYE.css",
+      "size": 2137,
+      "contentType": "text/css; charset=utf-8",
+      "contentEncoding": "",
+      "source": "previous-extractor"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.data.br",
+      "path": "cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.data.br",
+      "size": 110277478,
+      "contentType": "application/octet-stream",
+      "contentEncoding": "",
+      "source": "cache"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/catalog_content.hash",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/catalog_content.hash",
+      "size": 32,
+      "contentType": "text/plain",
+      "contentEncoding": "",
+      "source": "network"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/themes.pariscn__a11dc648a105d54f4371b752d14c79c0.randomkzn",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/themes.pariscn__a11dc648a105d54f4371b752d14c79c0.randomkzn",
+      "size": 3126116,
+      "contentType": "application/octet-stream",
+      "contentEncoding": "",
+      "source": "larping-V2.1"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/themes.shared__49f867a9165ee4e2189228a14c76b199.randomkzn",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/themes.shared__49f867a9165ee4e2189228a14c76b199.randomkzn",
+      "size": 8558488,
+      "contentType": "application/octet-stream",
+      "contentEncoding": "",
+      "source": "larping-V2.1"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_monoscripts_7e5f75852a01a5d3682edbdc2db873e2.randomkzn",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_monoscripts_7e5f75852a01a5d3682edbdc2db873e2.randomkzn",
+      "size": 5142,
+      "contentType": "application/octet-stream",
+      "contentEncoding": "",
+      "source": "larping-V2.1"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_unitybuiltinshaders_645a2a53c0611182dad7e5ba806538cf.randomkzn",
+      "path": "cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_unitybuiltinshaders_645a2a53c0611182dad7e5ba806538cf.randomkzn",
+      "size": 60539,
+      "contentType": "application/octet-stream",
+      "contentEncoding": "",
+      "source": "larping-V2.1"
+    }
+  ],
+  "missing": [
+    "https://ss.randomkzn.com/js/.ogg",
+    "https://ss.randomkzn.com/js/decompress.js",
+    "https://ss.randomkzn.com/js/dec/bit_reader.js",
+    "https://ss.randomkzn.com/js/dec/context.js",
+    "https://ss.randomkzn.com/js/dec/decode.js",
+    "https://ss.randomkzn.com/js/dec/dictionary.js",
+    "https://ss.randomkzn.com/js/dec/dictionary.bin.js",
+    "https://ss.randomkzn.com/js/dec/prefix.js",
+    "https://ss.randomkzn.com/js/dec/streams.js",
+    "https://ss.randomkzn.com/js/dec/transform.js",
+    "https://cdn.ss.randomkzn.com/v4/player/Build/build.wasm",
+    "https://ss.randomkzn.com/fonts/questrial-latin-400-normal.woff2"
+  ],
+  "failures": [
+    {
+      "url": "https://ss.randomkzn.com/js/.ogg",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/decompress.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/bit_reader.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/context.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/decode.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/dictionary.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/dictionary.bin.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/prefix.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/streams.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/js/dec/transform.js",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://cdn.ss.randomkzn.com/v4/player/Build/build.wasm",
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://ss.randomkzn.com/fonts/questrial-latin-400-normal.woff2",
+      "error": "HTTP 404"
+    }
+  ],
+  "_mystery_attribution": {
+    "name": "larping",
+    "credit": "larping",
+    "identity": "larping"
+  }
+}

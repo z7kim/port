@@ -1,0 +1,21 @@
+{
+  "productName": "Subway Surfers RandomKZN",
+  "productVersion": "1",
+  "buildUtc": "2026-10-21T00:00:33Z",
+  "loaderUrl": "Build/ssrandomkzn.loader.js",
+  "dataUrl": "Build/ssrandomkzn.data.br",
+  "frameworkUrl": "Build/ssrandomkzn.framework.js.br",
+  "codeUrl": "Build/ssrandomkzn.wasm.br",
+  "streamingAssetsUrl": "StreamingAssets",
+  "contentUrl": "https://cdn.ss.randomkzn.com/v4/WebGL",
+  "webglContextAttributes": {
+    "preserveDrawingBuffer": false,
+    "powerPreference": "high-performance",
+    "desynchronized": true
+  },
+  "_mystery_attribution": {
+    "name": "larping",
+    "credit": "larping",
+    "identity": "larping"
+  }
+}
