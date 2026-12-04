@@ -50,6 +50,37 @@ def ensure_lfs_objects_are_present() -> None:
         )
 
 
+def patch_loading_runtime() -> None:
+    """Expose Unity's per-file byte progress and reduce mobile render resolution."""
+    loader_path = DIST / "original/cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.loader.js"
+    loader = loader_path.read_text(encoding="utf-8")
+    progress_marker = "c(.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0))"
+    progress_patch = (
+        "var progressValue=.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0);"
+        "c(progressValue);"
+        'try{window.dispatchEvent(new CustomEvent("unity-download-progress",'
+        "{detail:{progress:progressValue,files:l.downloadProgress}}))}catch(progressEventError){}"
+    )
+    if loader.count(progress_marker) != 1:
+        raise RuntimeError("Unity loader progress callback marker was not found exactly once")
+    loader_path.write_text(loader.replace(progress_marker, progress_patch, 1), encoding="utf-8")
+
+    wrapper_path = DIST / "original/ss.randomkzn.com/js/hiHldlSY.js"
+    wrapper = wrapper_path.read_text(encoding="utf-8")
+    mobile_marker = (
+        "window.matchMedia&&window.matchMedia('(pointer: coarse)').matches&&!n.devicePixelRatio&&"
+        "(n.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.5))"
+    )
+    mobile_patch = (
+        "((window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||"
+        "/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))&&"
+        "(n.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.25))"
+    )
+    if wrapper.count(mobile_marker) != 1:
+        raise RuntimeError("Unity mobile pixel-ratio marker was not found exactly once")
+    wrapper_path.write_text(wrapper.replace(mobile_marker, mobile_patch, 1), encoding="utf-8")
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     import server
@@ -94,8 +125,9 @@ def main() -> None:
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_bytes(body)
 
+    patch_loading_runtime()
     print(f"Vercel static output created at {DIST} for {origin}")
-    print(f"Applied {len(PATCH_PATHS)} response transformations; LFS assets are present.")
+    print(f"Applied {len(PATCH_PATHS)} response transformations and mobile loading patches; LFS assets are present.")
 
 
 if __name__ == "__main__":

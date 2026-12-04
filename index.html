@@ -6,6 +6,34 @@
   <title> Offline</title>
   <style>
     #livesplitTimer { display: none !important; }
+    #unity-loading-detail {
+      max-width: 92vw;
+      max-width: min(92vw, 520px);
+      margin: 8px auto 0;
+      color: #555;
+      font: 12px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+      padding: 0 8px;
+    }
+    #unity-loading-detail[data-stage="processing"]::before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 7px;
+      border: 2px solid #aaa;
+      border-top-color: #333;
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: unity-load-spin .8s linear infinite;
+    }
+    @keyframes unity-load-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 640px) {
+      #unity-loading-detail { max-width: 88vw; font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #unity-loading-detail[data-stage="processing"]::before { animation: none; }
+    }
   </style>
   <script>
     window.config = {
@@ -19,6 +47,55 @@
   </script>
   <script>
     window.__LOCAL_OFFLINE__ = true;
+
+    window.addEventListener("unity-download-progress", function (event) {
+      try {
+        const details = event.detail || {};
+        const files = details.files || {};
+        let file = files.dataUrl || null;
+        if (!file) {
+          const fileNames = Object.keys(files);
+          for (let i = 0; i < fileNames.length; i += 1) {
+            if (/data/i.test(fileNames[i])) {
+              file = files[fileNames[i]];
+              break;
+            }
+          }
+        }
+        const loadingText = document.getElementById("unity-loading-text");
+        if (!file || !loadingText) return;
+
+        let status = document.getElementById("unity-loading-detail");
+        if (!status) {
+          status = document.createElement("div");
+          status.id = "unity-loading-detail";
+          loadingText.insertAdjacentElement("afterend", status);
+        }
+
+        const decodedTotal = 157323117;
+        const estimatedTransferTotal = 129741150;
+        const loaded = Math.max(0, Math.min(decodedTotal, Number(file.loaded) || 0));
+        const ratio = file.finished ? 1 : loaded / decodedTotal;
+        const percent = Math.min(90, Math.round(ratio * 90));
+        const fill = document.getElementById("unity-progress-bar-full");
+        const percentLabel = document.getElementById("unity-progress-pct");
+        if (fill) fill.style.width = percent + "%";
+        if (percentLabel) percentLabel.textContent = percent + "%";
+
+        if (ratio >= 0.999) {
+          loadingText.textContent = "Preparando o jogo no dispositivo…";
+          status.dataset.stage = "processing";
+          status.textContent = "Dados iniciais recebidos (~130 MB). O aparelho está preparando o jogo; mantenha a página aberta.";
+        } else {
+          loadingText.textContent = "Baixando os dados iniciais do jogo…";
+          status.dataset.stage = "download";
+          const transferred = (estimatedTransferTotal * ratio / 1000000).toFixed(1);
+          status.textContent = "Transferência estimada: " + transferred + " / ~130 MB";
+        }
+      } catch (error) {
+        console.warn("[offline] loading progress display failed:", error);
+      }
+    });
 
     const __nativeFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
