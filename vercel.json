@@ -1,0 +1,51 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "python3 build_vercel.py",
+  "outputDirectory": "dist",
+  "routes": [
+    { "src": "^/js/RGCClZxW\\.js$", "status": 410 },
+    { "src": "^/js/room\\.js$", "status": 410 },
+    { "src": "^/js/direct\\.js$", "status": 410 },
+    { "src": "^/room\\.js$", "status": 410 },
+    { "src": "^/direct\\.js$", "status": 410 },
+    { "src": "^/player/room\\.js$", "status": 410 },
+    { "src": "^/player/direct\\.js$", "status": 410 },
+    { "src": "^/ssmultiplayer/player/room\\.js$", "status": 410 },
+    { "src": "^/ssmultiplayer/player/direct\\.js$", "status": 410 }
+  ],
+  "rewrites": [
+    { "source": "/api/verify", "destination": "/api-cache/verify.txt" },
+    { "source": "/api/wordhunt", "destination": "/api-cache/wordhunt.json" },
+    { "source": "/icon/favicon.svg", "destination": "/original/ss.randomkzn.com/icon/subway/favicon.svg" },
+    { "source": "/v4/:path*", "destination": "/original/cdn.ss.randomkzn.com/v4/:path*" },
+    { "source": "/WebGL/:path*", "destination": "/original/cdn.ss.randomkzn.com/v4/WebGL/:path*" },
+    { "source": "/player/:path*", "destination": "/original/cdn.ss.randomkzn.com/v4/player/:path*" },
+    { "source": "/js/:path*", "destination": "/original/ss.randomkzn.com/js/:path*" },
+    { "source": "/css/:path*", "destination": "/original/ss.randomkzn.com/css/:path*" },
+    { "source": "/fonts/:path*", "destination": "/original/ss.randomkzn.com/fonts/:path*" },
+    { "source": "/locales/:path*", "destination": "/original/ss.randomkzn.com/locales/:path*" },
+    { "source": "/icon/:path*", "destination": "/original/ss.randomkzn.com/icon/:path*" },
+    { "source": "/images/:path*", "destination": "/original/ss.randomkzn.com/images/:path*" },
+    { "source": "/ss.randomkzn.com/:path*", "destination": "/original/ss.randomkzn.com/:path*" },
+    { "source": "/cdn.ss.randomkzn.com/:path*", "destination": "/original/cdn.ss.randomkzn.com/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/v4/player/Build/ssrandomkzn.wasm.br",
+      "headers": [{ "key": "Content-Type", "value": "application/wasm" }]
+    },
+    {
+      "source": "/v4/player/Build/ssrandomkzn.data.br",
+      "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }]
+    },
+    {
+      "source": "/v4/player/Build/ssrandomkzn.framework.js.br",
+      "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }]
+    },
+    {
+      "source": "/v4/player/Build/WebGL-site.framework.js.br.js",
+      "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }]
+    }
+  ]
+}

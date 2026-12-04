@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Prepare the archived Unity WebGL capture for Vercel's static output."""
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / "dist"
+PRODUCTION_HOST = "offlinemtplrkzn.vercel.app"
+PATCH_PATHS = (
+    "/js/hiHldlSY.js",
+    "/v4/player/Build/WebGL-site.framework.js.br.js",
+    "/v4/player/Build/ssrandomkzn.framework.js.br",
+    "/v4/player/load-config.json",
+    "/v4/player/StreamingAssets/aa/settings.json",
+    "/v4/WebGL/catalog_content.json",
+)
+
+
+def origin_for_build() -> str:
+    host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL") or os.environ.get("VERCEL_URL") or PRODUCTION_HOST
+    if host.startswith(("https://", "http://")):
+        return host.rstrip("/")
+    return "https://" + host.rstrip("/")
+
+
+def ensure_lfs_objects_are_present() -> None:
+    candidates = list((ROOT / "original").rglob("*.br")) + list((ROOT / "original").rglob("*.randomkzn"))
+    pointer_marker = b"version https://git-lfs.github.com/spec/v1"
+    pointers = []
+    for path in candidates:
+        with path.open("rb") as source:
+            if source.read(160).startswith(pointer_marker):
+                pointers.append(path.relative_to(ROOT).as_posix())
+    if pointers:
+        raise RuntimeError(
+            "Vercel received Git LFS pointer files instead of build assets. "
+            "Enable Git LFS in the Vercel project's Git settings and redeploy.\n - "
+            + "\n - ".join(pointers)
+        )
+
+
+def main() -> None:
+    sys.path.insert(0, str(ROOT))
+    import server
+
+    server.validate_build()
+    ensure_lfs_objects_are_present()
+
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    for item in ("index.html", "offline", "original", "api-cache"):
+        source = ROOT / item
+        target = DIST / item
+        if source.is_dir():
+            shutil.copytree(source, target)
+        elif source.is_file():
+            shutil.copy2(source, target)
+        else:
+            raise FileNotFoundError(source)
+
+    origin = origin_for_build()
+    handler = object.__new__(server.Handler)
+    handler.headers = {"X-Forwarded-Proto": "https", "Host": origin.removeprefix("https://").removeprefix("http://")}
+    handler.server = SimpleNamespace(server_port=443)
+
+    for request_path in PATCH_PATHS:
+        body, _content_type = server.Handler.response_override(handler, request_path)
+        if body is None:
+            raise RuntimeError(f"No static transformation was produced for {request_path}")
+        source_path = Path(server.Handler.translate_path(handler, request_path))
+        relative_path = source_path.relative_to(ROOT)
+        target_path = DIST / relative_path
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_bytes(body)
+
+    print(f"Vercel static output created at {DIST} for {origin}")
+    print(f"Applied {len(PATCH_PATHS)} response transformations; LFS assets are present.")
+
+
+if __name__ == "__main__":
+    main()
