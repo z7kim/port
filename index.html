@@ -76,16 +76,21 @@
         const estimatedTransferTotal = 129741150;
         const loaded = Math.max(0, Math.min(decodedTotal, Number(file.loaded) || 0));
         const ratio = file.finished ? 1 : loaded / decodedTotal;
-        const percent = Math.min(90, Math.round(ratio * 90));
+        const overallProgress = Math.max(0, Math.min(0.9, Number(details.progress) || 0));
+        const percent = Math.min(90, Math.max(Math.round(ratio * 90), Math.round(overallProgress * 100)));
         const fill = document.getElementById("unity-progress-bar-full");
         const percentLabel = document.getElementById("unity-progress-pct");
         if (fill) fill.style.width = percent + "%";
         if (percentLabel) percentLabel.textContent = percent + "%";
 
-        if (ratio >= 0.999) {
+        if (overallProgress >= 0.899) {
           loadingText.textContent = "Preparando o jogo no dispositivo…";
           status.dataset.stage = "processing";
           status.textContent = "Dados iniciais recebidos (~130 MB). O aparelho está preparando o jogo; mantenha a página aberta.";
+        } else if (ratio >= 0.999) {
+          loadingText.textContent = "Finalizando os downloads iniciais…";
+          status.dataset.stage = "download";
+          status.textContent = "Dados principais recebidos (~130 MB). Baixando outros recursos iniciais…";
         } else {
           loadingText.textContent = "Baixando os dados iniciais do jogo…";
           status.dataset.stage = "download";

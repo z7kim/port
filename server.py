@@ -122,6 +122,29 @@ class Handler(SimpleHTTPRequestHandler):
             # Invoke that initializer inside its closure without modifying the archived original.
             bootstrap = bootstrap[:-len(ending)] + b"})}n();}();"
             return bootstrap, "application/javascript"
+        loader_markers = {
+            "/js/L8QZ2x1y.js": (
+                "n(.9*(a?(a-c-(i?d*(i-o)/i:0))/a:0))",
+                "var progressValue=.9*(a?(a-c-(i?d*(i-o)/i:0))/a:0);"
+                "n(progressValue);"
+                'try{window.dispatchEvent(new CustomEvent("unity-download-progress",'
+                "{detail:{progress:progressValue,files:s.downloadProgress}}))}catch(progressEventError){}",
+            ),
+            "/v4/player/Build/ssrandomkzn.loader.js": (
+                "c(.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0))",
+                "var progressValue=.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0);"
+                "c(progressValue);"
+                'try{window.dispatchEvent(new CustomEvent("unity-download-progress",'
+                "{detail:{progress:progressValue,files:l.downloadProgress}}))}catch(progressEventError){}",
+            ),
+        }
+        if path in loader_markers:
+            marker, replacement = loader_markers[path]
+            loader = file_path.read_text(encoding="utf-8")
+            if loader.count(marker) != 1:
+                raise RuntimeError(f"Unity progress callback marker was not found exactly once in {path}")
+            patched = loader.replace(marker, replacement, 1)
+            return patched.encode("utf-8"), "application/javascript; charset=utf-8"
         api_targets = {
             "/api/verify": "https://api.randomkzn.com/verify?domain=ss.randomkzn.com",
             "/api/wordhunt": "https://api.randomkzn.com/wordhunt",

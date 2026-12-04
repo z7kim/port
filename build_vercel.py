@@ -14,6 +14,8 @@ DIST = ROOT / "dist"
 PRODUCTION_HOST = "offlinemtplrkzn.vercel.app"
 PATCH_PATHS = (
     "/js/hiHldlSY.js",
+    "/js/L8QZ2x1y.js",
+    "/v4/player/Build/ssrandomkzn.loader.js",
     "/v4/player/Build/WebGL-site.framework.js.br.js",
     "/v4/player/Build/ssrandomkzn.framework.js.br",
     "/v4/player/load-config.json",
@@ -50,21 +52,8 @@ def ensure_lfs_objects_are_present() -> None:
         )
 
 
-def patch_loading_runtime() -> None:
-    """Expose Unity's per-file byte progress and reduce mobile render resolution."""
-    loader_path = DIST / "original/cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.loader.js"
-    loader = loader_path.read_text(encoding="utf-8")
-    progress_marker = "c(.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0))"
-    progress_patch = (
-        "var progressValue=.9*(a?(a-s-(o?i*(o-r)/o:0))/a:0);"
-        "c(progressValue);"
-        'try{window.dispatchEvent(new CustomEvent("unity-download-progress",'
-        "{detail:{progress:progressValue,files:l.downloadProgress}}))}catch(progressEventError){}"
-    )
-    if loader.count(progress_marker) != 1:
-        raise RuntimeError("Unity loader progress callback marker was not found exactly once")
-    loader_path.write_text(loader.replace(progress_marker, progress_patch, 1), encoding="utf-8")
-
+def patch_mobile_runtime() -> None:
+    """Reduce mobile render resolution without changing desktop settings."""
     wrapper_path = DIST / "original/ss.randomkzn.com/js/hiHldlSY.js"
     wrapper = wrapper_path.read_text(encoding="utf-8")
     mobile_marker = (
@@ -125,7 +114,7 @@ def main() -> None:
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_bytes(body)
 
-    patch_loading_runtime()
+    patch_mobile_runtime()
     print(f"Vercel static output created at {DIST} for {origin}")
     print(f"Applied {len(PATCH_PATHS)} response transformations and mobile loading patches; LFS assets are present.")
 
