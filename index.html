@@ -20,35 +20,6 @@
   <script>
     window.__LOCAL_OFFLINE__ = true;
 
-    // Auditoria da captura antiga, sem consultar o site oficial.
-    window.__localBuildAudit = (async function () {
-      const required = [
-        "/v4/player/load-config.json",
-        "/v4/player/Build/ssrandomkzn.loader.js",
-        "/v4/player/Build/ssrandomkzn.data.br",
-        "/v4/player/Build/ssrandomkzn.wasm.br",
-        "/v4/player/StreamingAssets/aa/settings.json",
-        "/v4/WebGL/catalog_content.json",
-        "/v4/WebGL/themes.shared__49f867a9165ee4e2189228a14c76b199.randomkzn",
-        "/v4/WebGL/themes.spacestationcn__3fba5ec4ecfcb55c774820adc7d81c43.randomkzn"
-      ];
-      const result = { build: "v4/player", missing: [], multiplayerScripts: [] };
-      for (const path of required) {
-        try {
-          const response = await fetch(path, { method: "HEAD", cache: "no-store" });
-          if (!response.ok) result.missing.push(path + " (HTTP " + response.status + ")");
-        } catch (_) { result.missing.push(path + " (erro de rede)"); }
-      }
-      for (const path of ["/js/RGCClZxW.js", "/room.js", "/direct.js", "/player/room.js", "/player/direct.js"]) {
-        try {
-          const response = await fetch(path, { method: "HEAD", cache: "no-store" });
-          if (response.ok) result.multiplayerScripts.push(path);
-        } catch (_) {}
-      }
-      console.info("[offline] build audit:", result);
-      return result;
-    })();
-
     const __nativeFetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       const url = typeof input === "string" ? input : (input && input.url) || "";

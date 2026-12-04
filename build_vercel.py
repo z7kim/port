@@ -2,6 +2,7 @@
 """Prepare the archived Unity WebGL capture for Vercel's static output."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -26,6 +27,11 @@ def origin_for_build() -> str:
     if host.startswith(("https://", "http://")):
         return host.rstrip("/")
     return "https://" + host.rstrip("/")
+
+
+def cache_version() -> str:
+    """Use the Git commit as a browser-cache key for versioned Unity binaries."""
+    return (os.environ.get("VERCEL_GIT_COMMIT_SHA") or "local")[:12]
 
 
 def ensure_lfs_objects_are_present() -> None:
@@ -73,6 +79,15 @@ def main() -> None:
         body, _content_type = server.Handler.response_override(handler, request_path)
         if body is None:
             raise RuntimeError(f"No static transformation was produced for {request_path}")
+        if request_path == "/v4/player/load-config.json":
+            config = json.loads(body)
+            version = cache_version()
+            for key in ("loaderUrl", "dataUrl", "frameworkUrl", "codeUrl"):
+                url = config.get(key)
+                if url:
+                    separator = "&" if "?" in url else "?"
+                    config[key] = f"{url}{separator}v={version}"
+            body = json.dumps(config, separators=(",", ":")).encode()
         source_path = Path(server.Handler.translate_path(handler, request_path))
         relative_path = source_path.relative_to(ROOT)
         target_path = DIST / relative_path
