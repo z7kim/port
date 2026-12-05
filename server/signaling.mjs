@@ -135,9 +135,11 @@ wss.on("connection", (socket) => {
   socket.on("message", (raw) => {
     let message;
     try { message = JSON.parse(raw.toString()); } catch { return send(socket, { t: "error", error: "INVALID_JSON" }); }
-    if (!message || typeof message.t !== "string") return send(socket, { t: "error", error: "INVALID_MESSAGE" });
+    if (!message || typeof message !== "object") return send(socket, { t: "error", error: "INVALID_MESSAGE" });
+    const type = text(message.t || message.type || message.action, 32).toLowerCase();
+    if (!type) return send(socket, { t: "error", error: "INVALID_MESSAGE" });
 
-    if (message.t === "host") {
+    if (type === "host" || type === "create") {
       const code = text(message.code, 32).toUpperCase();
       const invite = text(message.invite, 128);
       if (!validCode(code) || !validInvite(invite)) return send(socket, { t: "error", error: "INVALID_ROOM" });
@@ -148,7 +150,7 @@ wss.on("connection", (socket) => {
       return send(socket, { t: "hosted", code });
     }
 
-    if (message.t === "join") {
+    if (type === "join" || type === "connect") {
       const code = text(message.code, 32).toUpperCase();
       const invite = text(message.invite, 128);
       const room = rooms.get(code);
@@ -162,9 +164,9 @@ wss.on("connection", (socket) => {
       return send(room.host, { t: "guest", peerId: socket.id, invite });
     }
 
-    if (message.t === "signal") return relaySignal(socket, message);
-    if (message.t === "leave") return close(socket);
-    if (message.t === "ping") return send(socket, { t: "pong" });
+    if (type === "signal" || type === "ice" || type === "offer" || type === "answer") return relaySignal(socket, message);
+    if (type === "leave" || type === "close") return close(socket);
+    if (type === "ping") return send(socket, { t: "pong" });
     send(socket, { t: "error", error: "NOT_AVAILABLE" });
   });
 
