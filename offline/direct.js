@@ -9,8 +9,9 @@
   const CONNECT_MS = 20000;
   const ROOM_OPTIONS = { defaultRate: 30, maxRate: 30, batch: 2 };
   const MAX_MESSAGE = 4096;
+  const INVITE_BYTES = 12;
 
-  let info = null; // { mode: 'host'|'guest', name, code }
+  let info = null; // { mode: 'host'|'guest', name, code, invite }
   let status = ''; // what the game reads: '', 'connecting', 'ready:CODE', 'error:REASON'
   let session = 0; // goes up on every start and stop: what an older one still does is ignored
   let servers = []; // relay servers the introductions server offers (used only when the direct way fails)
@@ -29,6 +30,14 @@
       store.set('mp.tab', id);
     }
     return id;
+  }
+
+  function readInviteFromLocation() {
+    const hash = String(location.hash || '').replace(/^#/, '');
+    const params = new URLSearchParams(hash);
+    const code = params.get('sala') || '';
+    const invite = params.get('convite') || '';
+    return code && invite ? { code: code.toUpperCase(), invite } : null;
   }
 
   /** Timers of a hidden tab slow down to one a second; a worker's don't. */
@@ -132,8 +141,11 @@
       if (conn.joining) return;
       const name = named(msg.ticket);
       if (!name) return this.reply(conn, { t: 'error', error: 'AUTH_REQUIRED' });
+      if (!conn.who.local && msg.invite !== this.inviteToken) {
+        return this.reply(conn, { t: 'error', error: 'INVITE_REQUIRED' });
+      }
       Object.assign(msg, {
-        name, device: 'tab:' + conn.who.id, admin: false, frame: '',
+        name, device: 'tab:' + conn.who.id, admin: false, frame: '', invite: conn.who.invite || '',
         cape: cleanCape(msg.cape), head: cleanHead(msg.head), hands: cleanHands(msg.hands), motion: cleanMotion(msg.motion),
       });
       conn.joining = true;
@@ -147,6 +159,7 @@
           const created = await Room.create(this.code, Object.assign({}, msg, { creatorName: name, map: cleanMap(msg.map) }), ROOM_OPTIONS);
           if (created.error) return this.reply(conn, { t: 'error', error: created.error });
           target = this.room = created.room;
+          this.inviteToken = created.inviteToken;
           role = 'creator';
         } else {
           if (!target || String(msg.code || '').trim().toUpperCase() !== target.code) return this.reply(conn, { t: 'error', error: 'ROOM_NOT_FOUND' });
@@ -248,6 +261,7 @@
     if (mine !== session) throw new Error('STOPPED');
     const saved = store.get('mp.code');
     hub.code = saved || ('SOLO' + Math.random().toString(36).slice(2, 6).toUpperCase());
+    hub.inviteToken = '';
     store.set('mp.code', hub.code);
     every(100, () => hub.tick());
     console.info('[direct] sessão solo local pronta');
@@ -312,7 +326,7 @@
           } else if (m.t === 'error') {
             fail(m.error);
           }
-        }).then((s) => { signal = s; s.send({ t: 'join', code: info.code }); }, () => fail('SIGNAL'));
+      }).then((s) => { signal = s; s.send({ t: 'join', code: info.code, invite: info.invite }); }, () => fail('SIGNAL'));
       });
       const current = this.link;
       current.catch(() => { if (this.link === current) this.link = null; });
@@ -354,6 +368,7 @@
     hub.sockets.clear();
     hub.room = null;
     hub.code = '';
+    hub.inviteToken = '';
     guest.link = null;
     info = null;
     status = '';
@@ -361,10 +376,17 @@
 
   window.MpDirect = {
     /** Connects ('host' makes the room, 'guest' reaches the room of the code); follow with state(). */
-    start(mode, name, code) {
+    start(mode, name, code, invite) {
       stop();
       const mine = session;
-      info = { mode, name, code: mode === 'guest' ? String(code).toUpperCase() : '' };
+      const fromLink = mode === 'guest' && (!code || !invite) ? readInviteFromLocation() : null;
+      const roomCode = fromLink ? fromLink.code : (mode === 'guest' ? String(code || '').toUpperCase() : '');
+      const inviteToken = fromLink ? fromLink.invite : String(invite || '');
+      info = { mode, name, code: roomCode, invite: inviteToken };
+      if (mode === 'guest' && (!info.code || !info.invite)) {
+        status = 'error:INVITE_REQUIRED';
+        return;
+      }
       status = 'connecting';
       const ready = mode === 'host' ? startHost(mine).then((made) => { info.code = made; }) : guest.connect();
       ready.then(() => { if (mine === session) status = 'ready:' + info.code; },
@@ -373,7 +395,11 @@
     state: () => status,
     stop,
     info: () => info,
-    link: (code) => location.origin + location.pathname + location.search + '#sala=' + (code || (info && info.code) || ''),
+    link: (code) => {
+      const roomCode = code || (info && info.code) || '';
+      const invite = info && info.invite || hub.inviteToken || '';
+      return location.origin + location.pathname + location.search + '#sala=' + encodeURIComponent(roomCode) + '&convite=' + encodeURIComponent(invite);
+    },
     socket() {
       if (info && info.mode === 'host') return localSocket();
       if (info) return guest.socket();

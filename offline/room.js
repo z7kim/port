@@ -14,6 +14,9 @@ var module = { exports: {} };
 // refused ("reload the page"). The game sends its version in create/join (MultiplayerProtocol.Version).
 const PROTOCOL_VERSION = 3;
 const MIN_CLIENT_VERSION = 3;
+// Multiplayer remains invite-only and never updates account-like rewards or progression.
+const INVITE_ONLY = true;
+const MULTIPLAYER_REWARDS_ENABLED = false;
 
 const MAX_PLAYERS = 8;
 // A moderator may open a room with more places (set by the Hub, never by the client).
@@ -516,10 +519,13 @@ class Room {
     if (sameAccount) {
       return sameAccount.id === this.creatorId ? 'creator' : 'player';
     }
-    if (this.visibility !== 'private') {
+    if (p.invite && this.inviteHash && sameHex(await sha256Hex('invite:' + this.code + ':' + p.invite), this.inviteHash)) {
       return 'player';
     }
-    if (p.invite && this.inviteHash && sameHex(await sha256Hex('invite:' + this.code + ':' + p.invite), this.inviteHash)) {
+    if (INVITE_ONLY) {
+      return 'INVITE_REQUIRED';
+    }
+    if (this.visibility !== 'private') {
       return 'player';
     }
     if (p.password && this.passwordHash && sameHex(await sha256Hex('password:' + this.passwordSalt + ':' + String(p.password).slice(0, PASSWORD_MAX)), this.passwordHash)) {
@@ -1631,18 +1637,13 @@ class Room {
     const winnerTeam = winner && this.teams ? winner.team : -1;
     const outcome = [];
     for (const p of playing) {
-      const row = this.stats.get(p.name) || { name: p.name, wins: 0, rounds: 0, best: -1, last: -1 };
       const s = this.survivalOf(p);
       const won = !!winner && (winnerTeam >= 0 ? p.team === winnerTeam : p === winner);
-      row.rounds += 1;
-      row.last = s;
-      if (s > row.best) row.best = s;
-      if (won) row.wins += 1;
-      this.stats.set(p.name, row);
       outcome.push({ device: p.device || '', won, survival: s, players: playing.length });
     }
-    // The transport adds these to the players' accounts (achievement frames): takeOutcomes().
-    this.outcomes = (this.outcomes || []).concat([outcome]);
+    // Keep the winner only for round flow/UI. Multiplayer wins never become account rewards,
+    // achievements, unlocks, or persistent progression in this build.
+    this.outcomes = MULTIPLAYER_REWARDS_ENABLED ? (this.outcomes || []).concat([outcome]) : [];
     return { winner: winner ? winner.id : '', winnerTeam };
   }
 
@@ -1654,6 +1655,7 @@ class Room {
   }
 
   statsList() {
+    if (!MULTIPLAYER_REWARDS_ENABLED) return [];
     return Array.from(this.stats.values()).sort((a, b) => b.wins - a.wins || b.best - a.best);
   }
 
