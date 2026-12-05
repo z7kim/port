@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
-PRODUCTION_HOST = "offlinemtplrkzn.vercel.app"
+PRODUCTION_HOST = "offlinekzn.vercel.app"
 PATCH_PATHS = (
     "/js/hiHldlSY.js",
     "/js/L8QZ2x1y.js",
