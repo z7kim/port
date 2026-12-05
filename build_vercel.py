@@ -15,6 +15,16 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 PRODUCTION_HOST = "offlinekzn.vercel.app"
+PUBLIC_LFS_ASSETS = {
+    "original/cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.framework.js.br": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/asIXXmeHkAfviOYp.br",
+    "original/cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.wasm.br": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/XoNwufQyKscUqzQf.br",
+    "original/cdn.ss.randomkzn.com/v4/player/Build/ssrandomkzn.data.br": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/tvdwVPYxtRXnzhow.br",
+    "original/cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_monoscripts_7e5f75852a01a5d3682edbdc2db873e2.randomkzn": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/wHMmLIuhmZhkBuSy.randomkzn",
+    "original/cdn.ss.randomkzn.com/v4/WebGL/7fdd863f72781b146bb688116c462438_unitybuiltinshaders_645a2a53c0611182dad7e5ba806538cf.randomkzn": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/GnTvEUOxIqsuIBBP.randomkzn",
+    "original/cdn.ss.randomkzn.com/v4/WebGL/themes.pariscn__a11dc648a105d54f4371b752d14c79c0.randomkzn": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/tCKZrkKQgFlKeaKL.randomkzn",
+    "original/cdn.ss.randomkzn.com/v4/WebGL/themes.shared__49f867a9165ee4e2189228a14c76b199.randomkzn": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/cFqopqeYdzWtBtHL.randomkzn",
+    "original/cdn.ss.randomkzn.com/v4/WebGL/themes.spacestationcn__3fba5ec4ecfcb55c774820adc7d81c43.randomkzn": "https://files.manuscdn.com/user_upload_by_module/session_file/310519664071159173/azactBLbDwkSAerC.randomkzn",
+}
 PATCH_PATHS = (
     "/js/hiHldlSY.js",
     "/js/L8QZ2x1y.js",
@@ -58,14 +68,15 @@ def ensure_lfs_objects_are_present() -> None:
 def hydrate_lfs_objects() -> None:
     """Download public Git LFS objects when a build service checks out pointers."""
     candidates = list((ROOT / "original").rglob("*.br")) + list((ROOT / "original").rglob("*.randomkzn"))
-    base = "https://media.githubusercontent.com/media/MRLana69/QQpenguin/main/"
     for path in candidates:
         with path.open("rb") as source:
             if not source.read(160).startswith(b"version https://git-lfs.github.com/spec/v1"):
                 continue
         relative = path.relative_to(ROOT).as_posix()
-        url = base + urllib.parse.quote(relative, safe="/")
-        print(f"Downloading Git LFS object {relative} from GitHub")
+        url = PUBLIC_LFS_ASSETS.get(relative)
+        if not url:
+            raise RuntimeError(f"No public source is configured for Git LFS asset: {relative}")
+        print(f"Downloading Git LFS object {relative} from public asset storage")
         request = urllib.request.Request(url, headers={"User-Agent": "offlinekzn-build/1.0"})
         with urllib.request.urlopen(request, timeout=300) as response, path.open("wb") as target:
             shutil.copyfileobj(response, target)
