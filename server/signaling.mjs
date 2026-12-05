@@ -1,11 +1,16 @@
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.PORT || 8080);
 const maxGuests = Math.max(1, Math.min(8, Number(process.env.MAX_GUESTS || 7)));
 const roomTtlMs = 4 * 60 * 60 * 1000;
 const rooms = new Map();
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "dist");
 
 function id() {
   return crypto.randomBytes(12).toString("hex");
@@ -29,6 +34,50 @@ function validCode(code) {
 
 function validInvite(invite) {
   return /^[a-f0-9]{24,128}$/i.test(invite);
+}
+
+function staticFile(urlPath) {
+  if (["/", "/index.html", "/spacestationcn", "/spacestationcn/"].includes(urlPath)) return path.join(DIST, "index.html");
+  if (urlPath === "/icon/favicon.svg") return path.join(DIST, "original/ss.randomkzn.com/icon/subway/favicon.svg");
+  const parts = urlPath.split("/").filter(Boolean);
+  if (parts.some((part) => part === "." || part === "..")) return null;
+  if (urlPath === "/api/verify") return path.join(DIST, "api-cache/verify.txt");
+  if (urlPath === "/api/wordhunt") return path.join(DIST, "api-cache/wordhunt.json");
+  if (parts[0] === "offline") return path.join(DIST, "offline", ...parts.slice(1));
+  if (parts[0] === "v4") return path.join(DIST, "original/cdn.ss.randomkzn.com", ...parts);
+  if (parts[0] === "WebGL" || parts[0] === "player") return path.join(DIST, "original/cdn.ss.randomkzn.com", "v4", ...parts);
+  if (["js", "css", "fonts", "locales", "icon", "images"].includes(parts[0])) return path.join(DIST, "original/ss.randomkzn.com", ...parts);
+  if (parts[0] === "ss.randomkzn.com" || parts[0] === "cdn.ss.randomkzn.com") return path.join(DIST, "original", ...parts);
+  return null;
+}
+
+function contentType(filePath) {
+  if (filePath.endsWith(".html")) return "text/html; charset=utf-8";
+  if (filePath.endsWith(".js") || filePath.endsWith(".js.br")) return "application/javascript; charset=utf-8";
+  if (filePath.endsWith(".json")) return "application/json; charset=utf-8";
+  if (filePath.endsWith(".wasm")) return "application/wasm";
+  if (filePath.endsWith(".css")) return "text/css; charset=utf-8";
+  if (filePath.endsWith(".svg")) return "image/svg+xml";
+  if (filePath.endsWith(".woff2")) return "font/woff2";
+  return "application/octet-stream";
+}
+
+function serveStatic(request, response) {
+  const urlPath = new URL(request.url || "/", "http://railway.local").pathname;
+  const blocked = new Set(["/js/RGCClZxW.js", "/js/room.js", "/js/direct.js", "/room.js", "/direct.js", "/player/room.js", "/player/direct.js", "/ssmultiplayer/player/room.js", "/ssmultiplayer/player/direct.js"]);
+  if (blocked.has(urlPath)) { response.writeHead(410); response.end(); return; }
+  const filePath = staticFile(urlPath);
+  if (!filePath || !filePath.startsWith(`${DIST}${path.sep}`) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    response.end("Not found");
+    return;
+  }
+  const headers = { "content-type": contentType(filePath) };
+  if (filePath.endsWith(".br")) headers["content-encoding"] = "br";
+  if (/\.(wasm|data\.br|framework\.js\.br|loader\.js)$/.test(filePath)) headers["cache-control"] = "public, max-age=31536000, immutable";
+  response.writeHead(200, headers);
+  if (request.method !== "HEAD") response.end(fs.readFileSync(filePath));
+  else response.end();
 }
 
 function removeSocket(socket) {
@@ -63,13 +112,12 @@ function relaySignal(socket, message) {
 }
 
 const httpServer = createServer((request, response) => {
-  if (request.url === "/healthz" || request.url === "/") {
+  if (new URL(request.url || "/", "http://railway.local").pathname === "/healthz") {
     response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
-    response.end(JSON.stringify({ ok: true, service: "offlinekzn-signaling" }));
+    response.end(JSON.stringify({ ok: true, service: "offlinekzn", signaling: true, static: true }));
     return;
   }
-  response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-  response.end("Not found");
+  serveStatic(request, response);
 });
 
 const wss = new WebSocketServer({ server: httpServer });

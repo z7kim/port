@@ -1,6 +1,6 @@
-# offlinekzn WebRTC signaling
+# offlinekzn no Railway
 
-Este serviço faz somente a sinalização WebRTC: registra o host, valida o token do convite e encaminha SDP/ICE entre host e convidados. O tráfego da partida segue pelo `RTCDataChannel` depois que a conexão é estabelecida.
+Este serviço entrega o site Unity e faz a sinalização WebRTC no mesmo domínio. Ele registra o host, valida o token do convite e encaminha SDP/ICE entre host e convidados. O tráfego da partida segue pelo `RTCDataChannel` depois que a conexão é estabelecida.
 
 ## Implantação no Railway
 
@@ -17,17 +17,17 @@ https://SEU-DOMINIO.up.railway.app/healthz
 A resposta esperada é semelhante a:
 
 ```json
-{"ok":true,"service":"offlinekzn-signaling"}
+{"ok":true,"service":"offlinekzn","signaling":true,"static":true}
 ```
 
 O Railway fornece automaticamente `PORT`; não crie uma porta fixa. O servidor escuta `0.0.0.0` e usa essa variável.
 
 ## Configuração do site
 
-Abra o site com o parâmetro `signal` apontando para o domínio Railway convertido para WebSocket seguro:
+O site já usa automaticamente o mesmo domínio Railway como WebSocket seguro. Não é necessário usar `?signal=`. Se quiser apontar para outro servidor de sinalização, ainda é possível usar:
 
 ```text
-https://offlinekzn.vercel.app/?signal=wss%3A%2F%2FSEU-DOMINIO.up.railway.app
+https://SEU-DOMINIO.up.railway.app/?signal=wss%3A%2F%2FOUTRO-DOMINIO.up.railway.app
 ```
 
 Use exatamente `wss://`, sem `/healthz`. O parâmetro é mantido nos links de convite gerados pelo jogo.
