@@ -55,7 +55,7 @@ function contentType(filePath) {
   if (filePath.endsWith(".html")) return "text/html; charset=utf-8";
   if (filePath.endsWith(".js") || filePath.endsWith(".js.br")) return "application/javascript; charset=utf-8";
   if (filePath.endsWith(".json")) return "application/json; charset=utf-8";
-  if (filePath.endsWith(".wasm")) return "application/wasm";
+  if (filePath.endsWith(".wasm") || filePath.endsWith(".wasm.br")) return "application/wasm";
   if (filePath.endsWith(".css")) return "text/css; charset=utf-8";
   if (filePath.endsWith(".svg")) return "image/svg+xml";
   if (filePath.endsWith(".woff2")) return "font/woff2";
@@ -74,7 +74,7 @@ function serveStatic(request, response) {
   }
   const headers = { "content-type": contentType(filePath) };
   if (filePath.endsWith(".br")) headers["content-encoding"] = "br";
-  if (/\.(wasm|data\.br|framework\.js\.br|loader\.js)$/.test(filePath)) headers["cache-control"] = "public, max-age=31536000, immutable";
+  if (/\.(wasm|wasm\.br|data\.br|framework\.js\.br|loader\.js)$/.test(filePath)) headers["cache-control"] = "public, max-age=31536000, immutable";
   response.writeHead(200, headers);
   let body = fs.readFileSync(filePath);
   if (urlPath === "/v4/player/load-config.json") {
