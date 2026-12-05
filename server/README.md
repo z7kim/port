@@ -22,6 +22,10 @@ A resposta esperada é semelhante a:
 
 O Railway fornece automaticamente `PORT`; não crie uma porta fixa. O servidor escuta `0.0.0.0` e usa essa variável.
 
+## Serviço WebSocket separado
+
+Para separar a sinalização do site, crie um segundo serviço no mesmo projeto Railway apontando para este repositório e defina **Root Directory** como `server`. Nesse serviço, use `server/railway.json`, ou configure manualmente `npm ci` como build e `npm start` como start. Gere um domínio próprio, por exemplo `offlinekzn-signal.up.railway.app`, e use `wss://offlinekzn-signal.up.railway.app` no parâmetro `signal` da URL do site.
+
 ## Configuração do site
 
 O site já usa automaticamente o mesmo domínio Railway como WebSocket seguro. Não é necessário usar `?signal=`. Se quiser apontar para outro servidor de sinalização, ainda é possível usar:
