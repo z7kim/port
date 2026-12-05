@@ -48,6 +48,10 @@
   <script>
     window.__LOCAL_OFFLINE__ = true;
 
+    // Prevent the page bootstrap from loading its advertising provider.
+    // hiHldlSY.js loads R5Db4Pp5.js only when window.loadAd is absent.
+    window.loadAd = function () {};
+
     window.addEventListener("unity-download-progress", function (event) {
       try {
         const details = event.detail || {};
