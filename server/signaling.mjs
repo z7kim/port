@@ -76,7 +76,13 @@ function serveStatic(request, response) {
   if (filePath.endsWith(".br")) headers["content-encoding"] = "br";
   if (/\.(wasm|data\.br|framework\.js\.br|loader\.js)$/.test(filePath)) headers["cache-control"] = "public, max-age=31536000, immutable";
   response.writeHead(200, headers);
-  if (request.method !== "HEAD") response.end(fs.readFileSync(filePath));
+  let body = fs.readFileSync(filePath);
+  if (urlPath === "/v4/player/load-config.json") {
+    const scheme = String(request.headers["x-forwarded-proto"] || "https").split(",", 1)[0].trim();
+    const origin = `${scheme === "http" ? "http" : "https"}://${request.headers.host}`;
+    body = Buffer.from(body.toString("utf8").replaceAll("https://offlinekzn.vercel.app/WebGL", `${origin}/WebGL`));
+  }
+  if (request.method !== "HEAD") response.end(body);
   else response.end();
 }
 
