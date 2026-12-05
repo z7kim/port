@@ -68,9 +68,54 @@
 
   // ---------------------------------------------------------------- the host's side: what the online server does
 
+  const hostPeers = new Map();
+  let hostSignal = null;
+
+  async function startHostSignal(code, invite) {
+    if (!window.MP_SIGNAL) {
+      console.warn('[direct] MP_SIGNAL não configurado; multiplayer entre dispositivos está indisponível');
+      return;
+    }
+    try {
+      const signal = await signalSocket((message, send) => {
+        if (message.t === 'guest') {
+          const peerId = String(message.peerId || '');
+          if (!peerId) return;
+          const pc = new RTCPeerConnection({ iceServers: ICE });
+          const entry = { pc, invite: String(message.invite || ''), apply: null };
+          hostPeers.set(peerId, entry);
+          pc.onicecandidate = (event) => {
+            if (event.candidate && hostSignal) hostSignal.send({ t: 'signal', peerId, data: { candidate: event.candidate } });
+          };
+          pc.ondatachannel = (event) => hostChannel(event.channel, { id: peerId, local: false, invite: entry.invite });
+          return;
+        }
+        if (message.t === 'signal') {
+          const peerId = String(message.peerId || '');
+          const entry = hostPeers.get(peerId);
+          if (!entry) return;
+          if (!entry.apply) entry.apply = signalHandler(entry.pc, (data) => send({ t: 'signal', peerId, data }));
+          entry.apply(message.data);
+        }
+      }, () => {});
+      hostSignal = signal;
+      signal.send({ t: 'host', code, invite });
+    } catch (error) {
+      console.warn('[direct] sinalização do host indisponível:', error);
+    }
+  }
+
+  function stopHostSignal() {
+    if (hostSignal) hostSignal.close();
+    hostSignal = null;
+    for (const { pc } of hostPeers.values()) pc.close();
+    hostPeers.clear();
+  }
+
   const hub = {
     room: null,
     code: '',
+    inviteToken: '',
     sockets: new Map(), // player id -> connection
 
     /** A new connection (the host's own game or a guest's): send/close go back to it; returns what it receives. */
@@ -141,6 +186,7 @@
       if (conn.joining) return;
       const name = named(msg.ticket);
       if (!name) return this.reply(conn, { t: 'error', error: 'AUTH_REQUIRED' });
+      if (!conn.who.local) msg.invite = conn.who.invite || msg.invite || '';
       if (!conn.who.local && msg.invite !== this.inviteToken) {
         return this.reply(conn, { t: 'error', error: 'INVITE_REQUIRED' });
       }
@@ -161,6 +207,7 @@
           target = this.room = created.room;
           this.inviteToken = created.inviteToken;
           role = 'creator';
+          startHostSignal(this.code, this.inviteToken);
         } else {
           if (!target || String(msg.code || '').trim().toUpperCase() !== target.code) return this.reply(conn, { t: 'error', error: 'ROOM_NOT_FOUND' });
           role = await target.verifyAccess(msg);
@@ -365,6 +412,7 @@
     // A moment for the goodbyes to leave before the connections close.
     const old = closers.splice(0);
     setTimeout(() => old.forEach((close) => { try { close(); } catch (e) { /* already closed */ } }), 300);
+    stopHostSignal();
     hub.sockets.clear();
     hub.room = null;
     hub.code = '';

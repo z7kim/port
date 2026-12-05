@@ -1,0 +1,117 @@
+import { WebSocketServer } from "ws";
+import crypto from "node:crypto";
+
+const port = Number(process.env.PORT || 8080);
+const maxGuests = Math.max(1, Math.min(8, Number(process.env.MAX_GUESTS || 7)));
+const roomTtlMs = 4 * 60 * 60 * 1000;
+const rooms = new Map();
+
+function id() {
+  return crypto.randomBytes(12).toString("hex");
+}
+
+function text(value, max = 256) {
+  return String(value ?? "").slice(0, max);
+}
+
+function send(socket, message) {
+  if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
+}
+
+function close(socket, code = 1000) {
+  try { socket.close(code); } catch {}
+}
+
+function validCode(code) {
+  return /^[A-Z0-9]{4,32}$/.test(code);
+}
+
+function validInvite(invite) {
+  return /^[a-f0-9]{24,128}$/i.test(invite);
+}
+
+function removeSocket(socket) {
+  const room = rooms.get(socket.roomCode);
+  if (!room) return;
+  if (room.host === socket) {
+    for (const guest of room.guests.values()) {
+      send(guest, { t: "error", error: "HOST_LEFT" });
+      close(guest, 4001);
+    }
+    rooms.delete(room.code);
+    return;
+  }
+  room.guests.delete(socket.id);
+  if (room.host) send(room.host, { t: "guest-left", peerId: socket.id });
+  if (room.guests.size === 0 && Date.now() - room.createdAt > roomTtlMs) rooms.delete(room.code);
+}
+
+function relaySignal(socket, message) {
+  const room = rooms.get(socket.roomCode);
+  if (!room) return send(socket, { t: "error", error: "ROOM_NOT_FOUND" });
+  const data = message.data;
+  if (!data || typeof data !== "object") return send(socket, { t: "error", error: "INVALID_SIGNAL" });
+
+  if (socket.role === "guest") {
+    send(room.host, { t: "signal", peerId: socket.id, data });
+    return;
+  }
+
+  const guest = room.guests.get(text(message.peerId, 64));
+  if (guest) send(guest, { t: "signal", peerId: socket.id, data });
+}
+
+const wss = new WebSocketServer({ port });
+wss.on("connection", (socket) => {
+  socket.id = id();
+  socket.roomCode = "";
+  socket.role = "";
+
+  socket.on("message", (raw) => {
+    let message;
+    try { message = JSON.parse(raw.toString()); } catch { return send(socket, { t: "error", error: "INVALID_JSON" }); }
+    if (!message || typeof message.t !== "string") return send(socket, { t: "error", error: "INVALID_MESSAGE" });
+
+    if (message.t === "host") {
+      const code = text(message.code, 32).toUpperCase();
+      const invite = text(message.invite, 128);
+      if (!validCode(code) || !validInvite(invite)) return send(socket, { t: "error", error: "INVALID_ROOM" });
+      if (rooms.has(code)) return send(socket, { t: "error", error: "ROOM_EXISTS" });
+      rooms.set(code, { code, invite, host: socket, guests: new Map(), createdAt: Date.now() });
+      socket.roomCode = code;
+      socket.role = "host";
+      return send(socket, { t: "hosted", code });
+    }
+
+    if (message.t === "join") {
+      const code = text(message.code, 32).toUpperCase();
+      const invite = text(message.invite, 128);
+      const room = rooms.get(code);
+      if (!room) return send(socket, { t: "error", error: "ROOM_NOT_FOUND" });
+      if (!validInvite(invite) || invite !== room.invite) return send(socket, { t: "error", error: "INVITE_REQUIRED" });
+      if (room.guests.size >= maxGuests) return send(socket, { t: "error", error: "ROOM_FULL" });
+      room.guests.set(socket.id, socket);
+      socket.roomCode = code;
+      socket.role = "guest";
+      send(socket, { t: "joined", code, peerId: socket.id });
+      return send(room.host, { t: "guest", peerId: socket.id, invite });
+    }
+
+    if (message.t === "signal") return relaySignal(socket, message);
+    if (message.t === "leave") return close(socket);
+    if (message.t === "ping") return send(socket, { t: "pong" });
+    send(socket, { t: "error", error: "NOT_AVAILABLE" });
+  });
+
+  socket.on("close", () => removeSocket(socket));
+  socket.on("error", () => removeSocket(socket));
+});
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    if (now - room.createdAt > roomTtlMs && room.guests.size === 0) rooms.delete(code);
+  }
+}, 60_000).unref();
+
+console.log(`offlinekzn WebRTC signaling listening on :${port}`);
