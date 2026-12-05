@@ -73,7 +73,6 @@ function serveStatic(request, response) {
     return;
   }
   const headers = { "content-type": contentType(filePath) };
-  if (filePath.endsWith(".br")) headers["content-encoding"] = "br";
   if (/\.(wasm|wasm\.br|data\.br|framework\.js\.br|loader\.js)$/.test(filePath)) headers["cache-control"] = "public, max-age=31536000, immutable";
   response.writeHead(200, headers);
   let body = fs.readFileSync(filePath);
