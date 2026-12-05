@@ -2,36 +2,53 @@
 
 Este serviço faz somente a sinalização WebRTC: registra o host, valida o token do convite e encaminha SDP/ICE entre host e convidados. O tráfego da partida segue pelo `RTCDataChannel` depois que a conexão é estabelecida.
 
-## Executar localmente
+## Implantação no Railway
 
-```bash
-cd server
-npm install
-npm start
+1. Crie um serviço a partir do repositório `MRLana69/QQpenguin`.
+2. Use a raiz do repositório, sem definir `server/` como Root Directory. O arquivo `/railway.json` já aponta o build e o start para `server/`.
+3. Faça um novo deploy usando a branch `main`.
+4. Gere um domínio público em **Settings → Networking → Generate Domain**.
+5. O serviço deve responder `200` em:
+
+```text
+https://SEU-DOMINIO.up.railway.app/healthz
 ```
 
-Por padrão, escuta em `ws://localhost:8080`.
+A resposta esperada é semelhante a:
+
+```json
+{"ok":true,"service":"offlinekzn-signaling"}
+```
+
+O Railway fornece automaticamente `PORT`; não crie uma porta fixa. O servidor escuta `0.0.0.0` e usa essa variável.
 
 ## Configuração do site
 
-Abra o site com o parâmetro `signal` apontando para o servidor WebSocket:
+Abra o site com o parâmetro `signal` apontando para o domínio Railway convertido para WebSocket seguro:
 
 ```text
-https://offlinekzn.vercel.app/?signal=wss%3A%2F%2Fseu-servidor.example
+https://offlinekzn.vercel.app/?signal=wss%3A%2F%2FSEU-DOMINIO.up.railway.app
 ```
 
-O parâmetro é mantido no link de convite. Em produção, use sempre `wss://`.
+Use exatamente `wss://`, sem `/healthz`. O parâmetro é mantido nos links de convite gerados pelo jogo.
 
-## Implantação
+## Execução local
 
-O servidor precisa de uma hospedagem Node.js que mantenha WebSocket ativo, como Render, Railway, Fly.io, um VPS ou hospedagem Reserved. Configure:
+```bash
+cd server
+npm ci
+npm start
+```
+
+Por padrão, escuta em `ws://localhost:8080` e responde em `http://localhost:8080/healthz`.
+
+## Variáveis opcionais
 
 ```text
-PORT=8080
 MAX_GUESTS=7
 ```
 
-A Vercel deste repositório continua servindo os arquivos estáticos; ela não executa este processo WebSocket.
+`PORT` é obrigatório em produção, mas é fornecido automaticamente pelo Railway.
 
 ## Segurança implementada
 

@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 import crypto from "node:crypto";
 
@@ -61,7 +62,17 @@ function relaySignal(socket, message) {
   if (guest) send(guest, { t: "signal", peerId: socket.id, data });
 }
 
-const wss = new WebSocketServer({ port });
+const httpServer = createServer((request, response) => {
+  if (request.url === "/healthz" || request.url === "/") {
+    response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+    response.end(JSON.stringify({ ok: true, service: "offlinekzn-signaling" }));
+    return;
+  }
+  response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+  response.end("Not found");
+});
+
+const wss = new WebSocketServer({ server: httpServer });
 wss.on("connection", (socket) => {
   socket.id = id();
   socket.roomCode = "";
@@ -114,4 +125,6 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
-console.log(`offlinekzn WebRTC signaling listening on :${port}`);
+httpServer.listen(port, "0.0.0.0", () => {
+  console.log(`offlinekzn WebRTC signaling listening on :${port}`);
+});
