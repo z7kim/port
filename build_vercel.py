@@ -7,6 +7,8 @@ import json
 import os
 import shutil
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -51,6 +53,22 @@ def ensure_lfs_objects_are_present() -> None:
             "Enable Git LFS in the Vercel project's Git settings and redeploy.\n - "
             + "\n - ".join(pointers)
         )
+
+
+def hydrate_lfs_objects() -> None:
+    """Download public Git LFS objects when a build service checks out pointers."""
+    candidates = list((ROOT / "original").rglob("*.br")) + list((ROOT / "original").rglob("*.randomkzn"))
+    base = "https://media.githubusercontent.com/media/MRLana69/QQpenguin/main/"
+    for path in candidates:
+        with path.open("rb") as source:
+            if not source.read(160).startswith(b"version https://git-lfs.github.com/spec/v1"):
+                continue
+        relative = path.relative_to(ROOT).as_posix()
+        url = base + urllib.parse.quote(relative, safe="/")
+        print(f"Downloading Git LFS object {relative} from GitHub")
+        request = urllib.request.Request(url, headers={"User-Agent": "offlinekzn-build/1.0"})
+        with urllib.request.urlopen(request, timeout=300) as response, path.open("wb") as target:
+            shutil.copyfileobj(response, target)
 
 
 def patch_mobile_runtime() -> None:
@@ -113,6 +131,7 @@ def main() -> None:
     import server
 
     server.validate_build()
+    hydrate_lfs_objects()
     ensure_lfs_objects_are_present()
 
     if DIST.exists():
