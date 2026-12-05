@@ -73,7 +73,10 @@ def patch_mobile_runtime() -> None:
 
 def add_unity_preloads() -> None:
     """Start fetching critical Unity binaries while the HTML/JS bootstrap runs."""
-    config_path = DIST / "v4/player/load-config.json"
+    # Vercel serves /v4/player through the rewrite in vercel.json, so the
+    # transformed file lives under the archived CDN tree in the static output.
+    # Reading the public URL here made every build fail after the copy step.
+    config_path = DIST / "original/cdn.ss.randomkzn.com/v4/player/load-config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
     index_path = DIST / "index.html"
     document = index_path.read_text(encoding="utf-8")
