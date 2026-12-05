@@ -18,7 +18,7 @@ const MIN_CLIENT_VERSION = 3;
 const INVITE_ONLY = true;
 const MULTIPLAYER_REWARDS_ENABLED = false;
 
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 10;
 // A moderator may open a room with more places (set by the Hub, never by the client).
 const ADMIN_MAX_PLAYERS = 64;
 const COUNTDOWN_MS = 3000;

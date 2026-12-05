@@ -45,7 +45,7 @@ Por padrão, escuta em `ws://localhost:8080` e responde em `http://localhost:808
 ## Variáveis opcionais
 
 ```text
-MAX_GUESTS=7
+MAX_GUESTS=9
 ```
 
 `PORT` é obrigatório em produção, mas é fornecido automaticamente pelo Railway.
@@ -54,7 +54,7 @@ MAX_GUESTS=7
 
 - salas identificadas por código curto;
 - token de convite obrigatório e comparado no servidor;
-- no máximo oito participantes por sala;
+- no máximo dez participantes por sala (um host e até nove convidados);
 - encaminhamento apenas entre host e convidados da mesma sala;
 - fechamento da sala quando o host sai;
 - expiração de salas abandonadas;

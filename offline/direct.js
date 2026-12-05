@@ -253,7 +253,7 @@
       let frame;
       try { frame = JSON.parse(e.data); } catch (err) { return; }
       const [n, kind, data] = frame;
-      if (kind === OPEN && links.size < 8) {
+      if (kind === OPEN && links.size < 9) {
         links.set(n, hub.connect(who, (text) => out(n, TEXT, text), (code) => { out(n, CLOSE, code); const l = links.get(n); links.delete(n); if (l) l.closed(); }));
         out(n, OPEN);
       } else if (kind === TEXT && links.has(n) && typeof data === 'string') {

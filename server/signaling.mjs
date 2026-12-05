@@ -6,7 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.PORT || 8080);
-const maxGuests = Math.max(1, Math.min(8, Number(process.env.MAX_GUESTS || 7)));
+// Ten players total: one host plus up to nine guests.
+const maxGuests = Math.max(1, Math.min(9, Number(process.env.MAX_GUESTS || 9)));
 const roomTtlMs = 4 * 60 * 60 * 1000;
 const rooms = new Map();
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
