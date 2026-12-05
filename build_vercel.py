@@ -2,6 +2,7 @@
 """Prepare the archived Unity WebGL capture for Vercel's static output."""
 from __future__ import annotations
 
+import html
 import json
 import os
 import shutil
@@ -63,11 +64,45 @@ def patch_mobile_runtime() -> None:
     mobile_patch = (
         "((window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||"
         "/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))&&"
-        "(n.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.25))"
+        "(n.devicePixelRatio=Math.min(window.devicePixelRatio||1,1.0))"
     )
     if wrapper.count(mobile_marker) != 1:
         raise RuntimeError("Unity mobile pixel-ratio marker was not found exactly once")
     wrapper_path.write_text(wrapper.replace(mobile_marker, mobile_patch, 1), encoding="utf-8")
+
+
+def add_unity_preloads() -> None:
+    """Start fetching critical Unity binaries while the HTML/JS bootstrap runs."""
+    config_path = DIST / "v4/player/load-config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    index_path = DIST / "index.html"
+    document = index_path.read_text(encoding="utf-8")
+    if 'id="unity-critical-preloads"' in document:
+        return
+
+    assets = ("dataUrl", "codeUrl", "frameworkUrl")
+    links = []
+    for key in assets:
+        url = config.get(key)
+        if not isinstance(url, str) or not url:
+            raise RuntimeError(f"Unity load config is missing {key}")
+        links.append(
+            f'<link rel="preload" as="fetch" href="{html.escape(url, quote=True)}" '
+            'crossorigin="anonymous" fetchpriority="high">'
+        )
+
+    marker = "</head>"
+    if document.count(marker) != 1:
+        raise RuntimeError("Expected exactly one closing head tag in index.html")
+    preload_block = (
+        '  <link id="unity-critical-preloads" rel="preload" as="fetch" '
+        f'href="{html.escape(config["dataUrl"], quote=True)}" '
+        'crossorigin="anonymous" fetchpriority="high">\n'
+        + "\n".join(links[1:])
+        + "\n"
+    )
+    document = document.replace(marker, preload_block + marker, 1)
+    index_path.write_text(document, encoding="utf-8")
 
 
 def main() -> None:
@@ -114,6 +149,7 @@ def main() -> None:
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_bytes(body)
 
+    add_unity_preloads()
     patch_mobile_runtime()
     print(f"Vercel static output created at {DIST} for {origin}")
     print(f"Applied {len(PATCH_PATHS)} response transformations and mobile loading patches; LFS assets are present.")
