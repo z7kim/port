@@ -173,8 +173,13 @@ def main() -> None:
             for key in ("loaderUrl", "dataUrl", "frameworkUrl", "codeUrl"):
                 url = config.get(key)
                 if url:
-                    separator = "&" if "?" in url else "?"
-                    config[key] = f"{url}{separator}v={version}"
+                    # response_override may already add a local cache version.
+                    # Replace the complete query string instead of appending a
+                    # second `v` parameter, which confuses some desktop proxies.
+                    parsed = urllib.parse.urlsplit(url)
+                    config[key] = urllib.parse.urlunsplit(
+                        parsed._replace(query=urllib.parse.urlencode({"v": version}))
+                    )
             body = json.dumps(config, separators=(",", ":")).encode()
         source_path = Path(server.Handler.translate_path(handler, request_path))
         relative_path = source_path.relative_to(ROOT)
