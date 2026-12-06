@@ -240,7 +240,12 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/v4/player/load-config.json":
             config = json.loads(file_path.read_text(encoding="utf-8"))
             origin = request_origin(self)
-            config["companyName"] = "RandomKZN"
+            # Do not set companyName here. Unity switches to its IndexedDB-backed
+            # UnityCache when both companyName and productName are present. That
+            # cache can retain a partial/stale binary on desktop and the runtime
+            # then falls back to "both async and sync fetching of the wasm failed".
+            # Without companyName the loader uses a direct fetch for each build
+            # artifact, while the browser HTTP cache still handles re-use safely.
             config["loaderUrl"] = f"{origin}/v4/player/Build/ssrandomkzn.loader.js?v={CACHE_VERSION}"
             config["dataUrl"] = f"{origin}/v4/player/Build/ssrandomkzn.data.br?v={CACHE_VERSION}"
             config["codeUrl"] = f"{origin}/v4/player/Build/ssrandomkzn.wasm.br?v={CACHE_VERSION}"

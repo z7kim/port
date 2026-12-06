@@ -1,4 +1,4 @@
-const CACHE_VERSION = "kzn-webgl-shell-v4-20261205";
+const CACHE_VERSION = "kzn-webgl-shell-v5-20261206";
 const SHELL_CACHE = CACHE_VERSION;
 const SHELL = [
   "/index.html",

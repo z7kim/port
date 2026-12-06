@@ -148,7 +148,7 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    for item in ("index.html", "offline", "original", "api-cache"):
+    for item in ("index.html", "service-worker.js", "offline", "original", "api-cache"):
         source = ROOT / item
         target = DIST / item
         if source.is_dir():
